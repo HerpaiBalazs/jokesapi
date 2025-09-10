@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vicc API</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #c47207, #bb5f14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #4b2302;
+    }
+    .menu {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    select, input, button {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+    select, input {
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #4b2302;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #4b2302;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+      max-width: 600px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    .joke-text {
+      font-size: 18px;
+      color: #333;
+      text-align: center;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <h1> Vicc API</h1>
+
+  <div class="menu">
+    <select id="mode">
+      <option value="random">Random</option>
+      <option value="type">Típus alapján</option>
+      <option value="id">ID alapján</option>
+    </select>
+
+    <select id="typeSelect" style="display:none;">
+      <option value="Programming">Programming</option>
+      <option value="Misc">Misc</option>
+      <option value="Dark">Dark</option>
+      <option value="Pun">Pun</option>
+      <option value="Spooky">Spooky</option>
+      <option value="Christmas">Christmas</option>
+    </select>
+
+    <input type="text" id="inputValue" placeholder="Adj meg egy ID-t" style="display:none;">
+    <button onclick="getJoke()">Vicc lekérése</button>
+  </div>
+
+  <div class="card" id="jokeCard" style="display:none;">
+    <p class="joke-text" id="jokeText"></p>
+  </div>
+
+
+  <script>
+    const modeSelect = document.getElementById("mode");
+    const inputField = document.getElementById("inputValue");
+    const typeSelect = document.getElementById("typeSelect");
+    const jokeCard = document.getElementById("jokeCard");
+    const jokeText = document.getElementById("jokeText");
+
+    modeSelect.addEventListener("change", () => {
+      if (modeSelect.value === "random") {
+        inputField.style.display = "none";
+        typeSelect.style.display = "none";
+      } else if (modeSelect.value === "id") {
+        inputField.style.display = "inline-block";
+        typeSelect.style.display = "none";
+      } else if (modeSelect.value === "type") {
+        inputField.style.display = "none";
+        typeSelect.style.display = "inline-block";
+      }
+    });
+
+    async function getJoke() {
+      let url = "https://v2.jokeapi.dev/joke/Any";
+
+      if (modeSelect.value === "type") {
+        url = `https://v2.jokeapi.dev/joke/${typeSelect.value}`;
+      } else if (modeSelect.value === "id" && inputField.value.trim()) {
+        url = `https://v2.jokeapi.dev/joke/Any?idRange=${encodeURIComponent(inputField.value.trim())}`;
+      }
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        let text = "";
+        if (data.type === "single") {
+          text = data.joke;
+        } else if (data.type === "twopart") {
+          text = data.setup + " \n\n" + data.delivery;
+        } else if (data.error) {
+          text = "⚠️ Hiba: " + data.message;
+        }
+
+        jokeText.textContent = text;
+        jokeCard.style.display = "block";
+      } catch (err) {
+        jokeText.textContent = "⚠️ Nem sikerült viccet lekérni.";
+        jokeCard.style.display = "block";
+      }
+    }
+  </script>
+</body>
+</html>
